@@ -21,7 +21,7 @@ const FOE_INFO = {
   captcha: ['Captcha', 'Tiny mobs barely scratch it. Big ones hit hard.'],
   kevin: ['Big Kevin', 'Regional Grumble Manager. Smashes whatever is in front of him.'],
   cookie: ['Cookie Consent', 'Crumbles into Grumbles every time you hurt it.'],
-  skip: ['The Unskippable', 'Takes no damage while its countdown runs.'],
+  skip: ['The Unskippable', 'Takes no damage while its countdown runs. Your mob waits in front, then charges.'],
   terms: ['Terms McConditions', 'Halves the gates on the road. Reserves the right to do it again.'],
 };
 const LOSE = ['87% of players also failed here.*', 'Battery at 0%. Somewhere, a Grumble is smiling.', 'Your mob has unsubscribed.', 'This offer has expired.'];
@@ -119,6 +119,8 @@ cv.addEventListener('pointermove', e => { if (drag && drag.id === e.pointerId &&
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (drag?.id === e.pointerId) drag = null; });
 const keys = new Set();
 addEventListener('keydown', e => { if (e.target.closest?.('button') && (e.key === 'Enter' || e.key === ' ')) return; keys.add(e.key.toLowerCase()); if (mode === 'play') { const i = '123'.indexOf(e.key); if (i >= 0) { const b = document.querySelectorAll('[data-power]')[i]; if (b) cast(b.dataset.power); } if (e.key === 'Escape') paused ? ACT.resume() : pause(); $('#hint').classList.remove('on'); } });
+// iOS only lets a finished tap or drag start audio, not the first touch.
+for (const t of ['pointerup', 'touchend']) document.addEventListener(t, () => { if (audio.sfx || audio.music) unlock(); }, { passive: true });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); suspend(); } else if (sim || mode === 'home') { prev = 0; if (audio.sfx || audio.music) try { unlock(); } catch { /* needs a tap first */ } } });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());

@@ -2,7 +2,9 @@
 let ac, master, mus, last = {}, step = 0, nextT = 0, timer;
 export const audio = { sfx: true, music: true };
 export function unlock() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = .5; const c = ac.createDynamicsCompressor(); master.connect(c); c.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .32; mus.connect(master); }
+  // Without this, iPhones mute web audio whenever the silent switch is on.
+  try { if (navigator.audioSession) navigator.audioSession.type = audio.sfx || audio.music ? 'playback' : 'auto'; } catch { /* older Safari */ }
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = .95; const c = ac.createDynamicsCompressor(); master.connect(c); c.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .5; mus.connect(master); }
   if (ac.state !== 'running') ac.resume(); if (!timer) { nextT = ac.currentTime + .1; timer = setInterval(sched, 60); }
 }
 export const suspend = () => ac && ac.suspend();
@@ -15,7 +17,7 @@ let nb; function noise(dur, freq, vol, at = 0, out = master) {
   const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; f.type = 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5, dur);
 }
 const S = {
-  shot: [.07, () => tone(420 + Math.random() * 120, 760, .06, 'sine', .07)],
+  shot: [.07, () => tone(420 + Math.random() * 120, 760, .06, 'sine', .13)],
   kill: [.045, () => tone(330 + Math.random() * 260, 110, .08, 'triangle', .13)],
   gate: [.07, () => { const n = [523, 587, 659, 784, 880][Math.floor(Math.random() * 5)]; tone(n, n * 1.01, .11, 'triangle', .11); }],
   thud: [.06, () => tone(170, 80, .08, 'square', .06)],
@@ -33,5 +35,5 @@ export function sfx(n) { if (!ac || !audio.sfx || ac.state !== 'running') return
 const BASS = [131, 0, 131, 196, 175, 0, 175, 220, 147, 0, 147, 220, 196, 0, 196, 247], LEAD = [523, 0, 659, 784, 0, 659, 0, 587, 698, 0, 880, 0, 784, 698, 0, 0, 587, 0, 698, 880, 0, 698, 0, 659, 784, 0, 988, 0, 880, 784, 587, 0];
 function sched() {
   if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-  while (nextT < ac.currentTime + .15) { const at = nextT - ac.currentTime, b = BASS[(step >> 1) % 16], l = LEAD[step % 32]; if (audio.music) { if (step % 2 === 0 && b) tone(b / 2, b / 2, .2, 'triangle', .5, at, mus); if (l && (step >> 5) % 4 !== 3) tone(l, l, .13, 'square', .07, at, mus); if (step % 4 === 2) noise(.04, 7000, .12, at, mus); if (step % 8 === 0) tone(120, 45, .12, 'sine', .55, at, mus); } step++; nextT += .136; }
+  while (nextT < ac.currentTime + .15) { const at = nextT - ac.currentTime, b = BASS[(step >> 1) % 16], l = LEAD[step % 32]; if (audio.music) { if (step % 2 === 0 && b) { tone(b, b, .2, 'triangle', .4, at, mus); tone(b * 2, b * 2, .16, 'square', .07, at, mus); }; if (l && (step >> 5) % 4 !== 3) { tone(l, l, .17, 'square', .13, at, mus); tone(l, l, .22, 'triangle', .3, at, mus); }; if (step % 4 === 2) noise(.04, 7000, .2, at, mus); if (step % 8 === 0) tone(120, 45, .12, 'sine', .55, at, mus); } step++; nextT += .136; }
 }

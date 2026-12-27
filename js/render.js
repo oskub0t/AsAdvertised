@@ -146,7 +146,7 @@ export class View {
       if (!this.bossO) { this.bossO = new T.Mesh(M.bossGeo[b.kind](), this.mat.clone()); this.bossO.castShadow = true; this.scene.add(this.bossO); }
       const o = this.bossO, f = b.fall || 0, w = ice || b.dead ? 0 : Math.sin(t * 5); o.position.set(b.x, Math.abs(w) * .25 + (f ? Math.max(0, f * 5 - f * f * 6) : 0), -b.d); o.rotation.set(b.swing * .5 - Math.min(1.5, f * 3), Math.sin(t * 1.3) * .12, w * .05); o.scale.setScalar(1.12 * (1 + b.hit * .03) * Math.max(.01, 1 - Math.max(0, f - .6) * 1.6)); o.visible = f < 1.2;
       o.material.emissive.setHex(b.hit > .5 ? 0x553333 : b.shield ? 0x2233aa : ice ? 0x224466 : 0);
-      if (!b.dead && b.d < 50) this.label('boss', `<b>${BOSSES[b.kind].name}</b><i><u style="width:${b.hp / b.max * 100}%"></u><s>${Math.ceil(b.hp)}</s></i>${b.shield ? `<em>Skip in ${Math.ceil(b.cd)}</em>` : b.kind === 'skip' ? '<em class="go">Skip ad ▸</em>' : ''}`, 'boss', b.x * .4, 6.6, -b.d, .8);
+      if (!b.dead && b.d < 50) this.label('boss', `<b>${BOSSES[b.kind].name}</b><i><u style="width:${b.hp / b.max * 100}%"></u><s>${Math.ceil(b.hp)}</s></i>${b.shield ? `<em>Shielded. Skip in ${Math.ceil(b.cd)}</em>` : b.kind === 'skip' ? '<em class="go">Skip ad ▸ HIT IT!</em>' : ''}`, 'boss', b.x * .4, 6.6, -b.d, .8);
     }
     const G = sim.goose; this.goose.visible = !!G; if (G) { this.goose.scale.setScalar(1.6); this.goose.position.set(G.x, Math.abs(Math.sin(t * 16)) * .35, -G.d); this.goose.rotation.set(0, Math.PI, Math.sin(t * 16) * .22); }
     this.wall.visible = sim.wall > 0; if (sim.wall) { const u = Math.min(1, (5 - sim.wall) * 5, sim.wall * 4); this.wall.position.set(0, -2 + u * 2, -sim.wallD); this.label('wall', 'AD BLOCKED', 'fine ok', 0, .8, -sim.wallD + .4); }

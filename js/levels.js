@@ -43,8 +43,8 @@ export const LEVELS = [
     p(20, [7, 'short'], [3]), h(36, 'F', 110), c(48, 'R', 80, 'cannon'), p(58, [3], [9, 'short']), h(74, 'F', 180), c(86, 'L', 120, 'cannon'), h(92, 'F', 45, 'pushy'), p(100, [2, 'chonk'], [12, 'short']), h(116, 'F', 7, 'captcha'), g(120, 'F', 6, 'stock', 60), h(130, 'F', 280)]),
   S('Everyone Is Welcome', 5.8, 'Open gates multiply enemies too. Hold the line in front of them.', [
     p(20, [3], [6, 'all']), h(40, 'F', 120), c(50, 'L', 90, 'cannon'), p(60, [9, 'all'], [4]), h(78, 'F', 160), c(90, 'R', 130, 'cannon'), h(94, 'l', 45, 'pushy'), g(104, 'F', 20, 'all'), p(118, [3, 'boom'], [5, 'stock', 60]), h(132, 'F', 300)]),
-  S('You Can Skip In 5', 4.7, 'Nothing hurts it while the countdown runs. Save up, then unload.', [
-    p(20, [4], [6, 'nap']), c(28, 'L', 60, 'cannon'), h(42, 'F', 140), g(52, 'C', 5, 'moves'), c(62, 'R', 110, 'cannon'), h(74, 'F', 200), c(88, 'L', 130, 'cannon'), boss(104, 'skip', 9800)],
+  S('You Can Skip In 5', 4.7, 'Shielded while the countdown runs. Build a crowd, then watch it charge.', [
+    p(20, [4], [6, 'nap']), c(28, 'L', 60, 'cannon'), h(42, 'F', 140), g(52, 'C', 5, 'moves'), c(62, 'R', 110, 'cannon'), h(74, 'F', 200), c(88, 'L', 130, 'cannon'), boss(104, 'skip', 5500)],
     { boss: 'skip', drops: [[4], [8, 'short'], [6, 'all'], [3], [2, 'chonk'], [9, 'tiny']] }),
   // Clickbait Canyon: everything at once.
   S('Results May Vary', 6.1, 'The number keeps changing. Fire on the big ones.', [

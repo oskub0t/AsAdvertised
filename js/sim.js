@@ -16,6 +16,7 @@ export const CLAUSES = {
   spy:     { tag: '1 IN 6 IS A SPY', name: 'May contain spies',   text: 'One in six turns out to be a Grumble in a wig.' },
 };
 export const OPEN_AT = 32;      // gates can be read from far away but only work once this close
+const BOSS_AT = 48;             // bosses can be hurt as soon as they are properly on screen
 const COMMIT = 1;               // seconds of traffic before the rival gate of a pair shuts
 export const POWERS = {
   goose:  { name: 'Gerald',     cost: 5, stage: 0,  text: 'A goose. Runs up your lane and flattens nearly everything in it.' },
@@ -182,6 +183,7 @@ export class Sim {
         for (let i = 0; i < this.cannons; i++) {
           const f = FORMATION[i % FORMATION.length];
           if (this.blues.length < BLUE_CAP) this.blue(Math.max(-HALF + .3, Math.min(HALF - .3, this.x + f[0] + (R() - .5) * .3)), 1.4 + f[1] + R() * .4);
+          else this.blues[Math.floor(R() * this.blues.length)].hp++; // crowd limit reached: make someone stronger instead
         }
         this.shot++; this.emit('shot');
       }
@@ -208,6 +210,8 @@ export class Sim {
         if ((i + this.tick) % 8 === 0) m.look = this.seek(m);
         m.vx += ((m.look !== null ? Math.max(-5, Math.min(5, (m.look - m.x) * 3)) : 0) - m.vx) * dt * 8;
         m.x += m.vx * dt; m.d += m.v * dt;
+        // Nobody runs past a boss: they stop level with it and pile in from the side.
+        if (b && !b.dead && b.d < BOSS_AT && m.d > b.d) m.d = m.pd <= b.d ? b.d : Math.max(b.d, m.pd - m.v * dt);
       }
       this.spread(m, this.bg, dt, .62 * m.size);
       for (const g of this.gates) if (!g.dead && !g.shut && m.via !== g.id && g.d < OPEN_AT && m.pd < g.pd && m.d >= g.d && Math.abs(m.x - g.x) < g.w / 2) this.pass(m, g);
@@ -219,7 +223,9 @@ export class Sim {
         if (c.hp <= .001) { c.dead = true; this.reward(c); }
         if (m.dead) break;
       }
-      if (!m.dead && b && !b.dead && b.d < 42 && Math.hypot(m.x - b.x, m.d - b.d) < b.r) { this.hurtBoss(m.hp); m.dead = true; this.emit(b.shield ? 'bonk' : 'bosshit', { x: m.x, d: m.d }); }
+      if (!m.dead && b && !b.dead && b.d < BOSS_AT && Math.hypot(m.x - b.x, m.d - b.d) < b.r) {
+        // A shielded boss holds the mob at the door instead of eating it. They all go in when it drops.
+        if (b.shield) { m.d = b.d - Math.sqrt(Math.max(0, b.r * b.r - (m.x - b.x) ** 2)) - .05; b.bonk = 1; if (this.tick % 9 === 0) this.emit('bonk'); continue; } this.hurtBoss(m.hp); m.dead = true; this.emit('bosshit', { x: m.x, d: m.d }); }
     }
 
     // Grumbles
@@ -291,7 +297,7 @@ export class Sim {
     const e = HALF - .35; if (m.x > e) m.x = e; else if (m.x < -e) m.x = -e;
   }
   seek(m) {
-    const b = this.boss; if (b && !b.dead && b.d - m.d < 13 && b.d + 1 > m.d) return b.x + (m.phase - .5) * b.r;
+    const b = this.boss; if (b && !b.dead && b.d < BOSS_AT && b.d - m.d < 14) return b.x + (m.phase - .5) * b.r;
     const cx = Math.floor(m.x + 6), cr = Math.floor(m.d + 2); let best = null, bs = 1e9;
     for (let r = cr; r < cr + 6 && r < ROWS; r++) { for (let c = cx - 3; c <= cx + 3; c++) {
       if (r < 0 || c < 0 || c >= COLS) continue;
@@ -325,7 +331,7 @@ export class Sim {
       for (let i = 0; i < n; i++) this.red((this.rand() - .5) * 9, b.d - 1 + this.rand() * 3, b.kind === 'skip' && i % 2 ? 'pushy' : 'grumble');
       if (b.kind === 'terms') { for (const g of this.gates) if (g.mul > 2 && g.clause !== 'vary') { g.mul = Math.ceil(g.mul / 2); g.pulse = 1; } this.emit('amend'); }
     }
-    if (b.kind === 'skip') { b.cd -= dt; if (b.cd <= 0) { b.shield = !b.shield; b.cd = 5; this.emit('shield', { on: b.shield }); } }
+    if (b.kind === 'skip') { b.cd -= dt; if (b.cd <= 0) { b.shield = !b.shield; b.cd = b.shield ? 4 : 6; this.emit('shield', { on: b.shield }); } }
     // Fresh gates keep dropping in during a boss fight.
     this.bossDrop -= dt;
     if (this.bossDrop <= 0) {
