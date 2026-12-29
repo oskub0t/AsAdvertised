@@ -68,14 +68,14 @@ export class Sim {
     return r * COLS + c;
   }
   blue(x, d, o) {
-    const m = { x, d, pd: d, hp: 1, size: 1, v: BLUE_V, nap: 0, life: 0, boom: false, vx: 0, phase: this.rand(), born: this.t, look: null, ...o };
+    const m = { x, d, px: x, qd: d, pd: d, hp: 1, size: 1, v: BLUE_V, nap: 0, life: 0, boom: false, vx: 0, phase: this.rand(), born: this.t, look: null, ...o };
     this.blues.push(m); return m;
   }
   red(x, d, kind, o) {
     const f = FOES[kind], hp = o && o.hp || f.hp * this.tough;
     // A full field folds newcomers into an existing Grumble, so numbers stay honest and phones stay cool.
     if (this.reds.length >= RED_CAP) { const h = this.reds[Math.floor(this.rand() * this.reds.length)]; h.hp += hp; h.max += hp; return h; }
-    const m = { x, d, pd: d, kind, hp, max: hp, v: f.v, r: f.r, phase: this.rand(), hit: 0, born: this.t, ...o };
+    const m = { x, d, px: x, qd: d, pd: d, kind, hp, max: hp, v: f.v, r: f.r, phase: this.rand(), hit: 0, born: this.t, ...o };
     this.reds.push(m); return m;
   }
   spawn(it) {
@@ -163,6 +163,12 @@ export class Sim {
     }
     this.emit('gate', { x: m.x, d: g.d, mul, id: g.id });
   }
+  // Remember where everything is before a step, so the view can draw the moments in between.
+  snap() {
+    this.px = this.x;
+    for (const l of [this.blues, this.reds, this.gates, this.crates]) for (const m of l) { m.px = m.x; m.qd = m.d; }
+    for (const m of [this.boss, this.goose]) if (m) { m.px = m.x; m.qd = m.d; }
+  }
   step(dt) {
     if (this.over && this.endT > 3) return;
     this.t += dt; this.tick++;
@@ -197,7 +203,7 @@ export class Sim {
       if (g.d < 1) g.dead = true;
     }
     // Rebuild the lookup grid
-    for (const c of this.bg) c.length = 0; for (const c of this.rg) c.length = 0;
+    for (const c of this.bg) if (c.length) c.length = 0; for (const c of this.rg) if (c.length) c.length = 0; // emptying an array is not free, even an empty one
     for (const m of this.blues) this.bg[this.cell(m.x, m.d)].push(m);
     for (const m of this.reds) this.rg[this.cell(m.x, m.d)].push(m);
 

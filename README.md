@@ -73,6 +73,9 @@ Yes. There is no way to pay, even if you wanted to.
 **Does it work on iPhone and Android?**
 Yes, in any modern browser with WebGL.
 
+**Does it run at 120 fps?**
+On a 120 Hz screen, if the browser allows it. *Settings* has a frame rate choice of Auto, 30, 60 or 120. Safari limits pages to 60 unless you turn off *Prefer Page Rendering Updates near 60fps* under Settings > Apps > Safari > Advanced > Feature Flags.
+
 ## Development
 
 Plain JavaScript modules and [three.js](https://threejs.org). There is no build step.
@@ -88,6 +91,7 @@ npm test    # bots play every stage and full campaigns to check the balance
 | `js/levels.js` | Stages, endless mode and economy |
 | `js/models.js` | Characters and scenery, built from simple shapes |
 | `js/render.js` | three.js view |
+| `js/pace.js` | Frame rate and resolution control |
 | `js/main.js` | Menus, input and saving |
 | `js/audio.js` | Synthesised sound and music |
 

@@ -24,33 +24,38 @@ export function merge(parts) {
 const sph = (w = 10, h = 8) => new T.SphereGeometry(1, w, h), box = (x, y, z) => new T.BoxGeometry(x, y, z), cyl = (a, b, h, n = 10, open) => new T.CylinderGeometry(a, b, h, n, 1, !!open), cone = (r, h, n = 8) => new T.ConeGeometry(r, h, n);
 const lo = sph(6, 5), mid = sph(9, 7), hi = sph(16, 12);
 
+// Crowds use a lighter copy of the same mob once it is far up the road.
+const NEAR = { lo, mid, n: k => k }, FAR = { lo: sph(4, 3), mid: sph(6, 4), n: k => Math.max(3, Math.round(k * .7)) };
+
 // Gullible: believes every ad. Propeller beanie, wonky eyes, white underpants.
-export function gullible() {
+export function gullible(far) {
+  const { lo, mid, n } = far ? FAR : NEAR;
   return merge([
-    [sph(11, 9), C.blue, { p: [0, .56, 0], s: [.38, .44, .34] }],
-    [new T.SphereGeometry(1, 11, 4, 0, 6.29, 1.72, .85), C.white, { p: [0, .56, 0], s: [.405, .46, .365] }],
+    [sph(n(11), n(9)), C.blue, { p: [0, .56, 0], s: [.38, .44, .34] }],
+    [new T.SphereGeometry(1, n(11), n(4), 0, 6.29, 1.72, .85), C.white, { p: [0, .56, 0], s: [.405, .46, .365] }],
     [lo, C.red, { p: [-.05, .4, -.34], s: [.06, .06, .03] }], [lo, C.red, { p: [.05, .4, -.34], s: [.06, .06, .03] }], [cone(.1, .11, 4), C.red, { p: [0, .345, -.335], r: [Math.PI, 0, 0], s: [1, 1, .4] }],
     [mid, C.white, { p: [-.15, .74, .25], s: .15 }], [lo, C.white, { p: [.16, .71, .27], s: .115 }],
     [lo, C.black, { p: [-.12, .78, .375], s: .06 }], [lo, C.black, { p: [.2, .68, .36], s: .05 }],
     [lo, 0x7a1836, { p: [.01, .55, .31], s: [.12, .075, .05] }], [box(.07, .06, .03), C.white, { p: [.03, .595, .36] }],
-    [new T.SphereGeometry(1, 9, 4, 0, 6.29, 0, 1.45), C.yellow, { p: [0, .84, -.01], s: [.27, .22, .25] }], [cyl(.28, .28, .04, 10), C.red, { p: [0, .86, -.01] }],
+    [new T.SphereGeometry(1, n(9), n(4), 0, 6.29, 0, 1.45), C.yellow, { p: [0, .84, -.01], s: [.27, .22, .25] }], [cyl(.28, .28, .04, n(10)), C.red, { p: [0, .86, -.01] }],
     [cyl(.02, .02, .12, 4), C.dark, { p: [0, 1.1, 0] }], [box(.52, .025, .1), C.red, { p: [0, 1.15, 0], part: 5 }], [lo, C.yellow, { p: [0, 1.16, 0], s: .05 }],
-    [cyl(.07, .08, .24, 6), C.blueD, { p: [-.15, .12, 0], part: 1 }], [cyl(.07, .08, .24, 6), C.blueD, { p: [.15, .12, 0], part: 2 }],
-    [cyl(.05, .075, .34, 5), C.blue, { p: [-.45, .78, 0], r: [0, 0, .75], part: 3 }], [cyl(.05, .075, .34, 5), C.blue, { p: [.45, .78, 0], r: [0, 0, -.75], part: 4 }],
+    [cyl(.07, .08, .24, n(6)), C.blueD, { p: [-.15, .12, 0], part: 1 }], [cyl(.07, .08, .24, n(6)), C.blueD, { p: [.15, .12, 0], part: 2 }],
+    [cyl(.05, .075, .34, n(5)), C.blue, { p: [-.45, .78, 0], r: [0, 0, .75], part: 3 }], [cyl(.05, .075, .34, n(5)), C.blue, { p: [.45, .78, 0], r: [0, 0, -.75], part: 4 }],
   ]);
 }
 // Grumble: a pepper with a monobrow and an underbite. Hates offers.
-export function grumble() {
+export function grumble(far) {
+  const { lo, mid, n } = far ? FAR : NEAR;
   return merge([
-    [sph(10, 8), C.red, { p: [0, .56, 0], s: [.4, .4, .36] }], [mid, C.red, { p: [0, .32, 0], s: [.3, .26, .28] }],
+    [sph(n(10), n(8)), C.red, { p: [0, .56, 0], s: [.4, .4, .36] }], [mid, C.red, { p: [0, .32, 0], s: [.3, .26, .28] }],
     [mid, 0xff5a4f, { p: [-.2, .72, .02], s: [.2, .2, .24] }], [mid, 0xff5a4f, { p: [.2, .72, .02], s: [.2, .2, .24] }],
-    [cone(.24, .16, 5), C.green, { p: [0, .93, 0], r: [Math.PI, .3, 0] }], [cyl(.05, .075, .26, 5), 0x2c7d36, { p: [.03, 1.04, 0], r: [0, 0, -.35] }],
+    [cone(.24, .16, 5), C.green, { p: [0, .93, 0], r: [Math.PI, .3, 0] }], [cyl(.05, .075, .26, n(5)), 0x2c7d36, { p: [.03, 1.04, 0], r: [0, 0, -.35] }],
     [lo, C.white, { p: [-.14, .6, .31], s: [.11, .1, .07] }], [lo, C.white, { p: [.14, .6, .31], s: [.11, .1, .07] }],
     [lo, C.black, { p: [-.11, .58, .37], s: .042 }], [lo, C.black, { p: [.11, .58, .37], s: .042 }],
     [box(.24, .07, .07), C.black, { p: [-.12, .7, .35], r: [0, 0, -.38] }], [box(.24, .07, .07), C.black, { p: [.12, .7, .35], r: [0, 0, .38] }],
     [lo, 0x5c0d1c, { p: [0, .4, .3], s: [.17, .06, .05] }], [cone(.04, .1, 4), C.white, { p: [-.08, .44, .345] }], [cone(.04, .1, 4), C.white, { p: [.08, .44, .345] }],
-    [cyl(.07, .09, .2, 5), C.redD, { p: [-.14, .1, 0], part: 1 }], [cyl(.07, .09, .2, 5), C.redD, { p: [.14, .1, 0], part: 2 }],
-    [cyl(.05, .07, .28, 5), C.redD, { p: [-.42, .45, .1], r: [.6, 0, -.6], part: 1 }], [cyl(.05, .07, .28, 5), C.redD, { p: [.42, .45, .1], r: [.6, 0, .6], part: 2 }],
+    [cyl(.07, .09, .2, n(5)), C.redD, { p: [-.14, .1, 0], part: 1 }], [cyl(.07, .09, .2, n(5)), C.redD, { p: [.14, .1, 0], part: 2 }],
+    [cyl(.05, .07, .28, n(5)), C.redD, { p: [-.42, .45, .1], r: [.6, 0, -.6], part: 1 }], [cyl(.05, .07, .28, n(5)), C.redD, { p: [.42, .45, .1], r: [.6, 0, .6], part: 2 }],
   ]);
 }
 // Pushy: an unread notification with legs.
