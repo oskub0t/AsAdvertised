@@ -4,7 +4,7 @@
 Shoot a mob through multiplier gates, read the fine print, and beat the horde.<br>
 Free, no ads, nothing to download. It runs in your phone's browser.</p>
 
-<p align="center"><a href="https://oskub0t.github.io/AdGame/"><b>▶ PLAY NOW</b></a></p>
+<p align="center"><a href="https://oskub0t.github.io/AsAdvertised/"><b>▶ PLAY NOW</b></a></p>
 
 <p align="center"><img src="img/gameplay.gif" width="280" alt="As Advertised gameplay: a megaphone fires a crowd of blue characters through multiplier gates into a red horde while a goose charges up the road"></p>
 
