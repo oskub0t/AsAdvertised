@@ -4,7 +4,7 @@ import { View } from './render.js';
 import { audio, unlock, suspend, sfx } from './audio.js';
 
 const $ = q => document.querySelector(q), KEY = 'as-advertised-v1';
-const save = { stars: [], coins: 0, ups: { barrels: 0, rate: 0, battery: 0, energy: 0 }, best: 0, offer: false, sfx: true, music: true };
+const save = { stars: [], coins: 0, ups: { barrels: 0, rate: 0, battery: 0, energy: 0 }, best: 0, offer: false, fps: 0, sfx: true, music: true };
 try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); Object.assign(save, old, { ups: { ...save.ups, ...old.ups } }); } catch { /* fresh start */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode: play on */ } };
 audio.sfx = save.sfx; audio.music = save.music;
@@ -29,7 +29,8 @@ const LOSE_TIP = ['Read both gates before the line lights up.', 'Parcels with me
 const WIN = ['Exactly as advertised.', 'You read the fine print. Rare.', 'Five stars. Would recruit again.', 'Only 1% can do this.*'];
 const SAY = ['I clicked it!', 'is it free?', 'wheee', 'I won a phone!', 'hot deals!', 'who is Kevin', 'I accept!', 'mum said no'], MOAN = ['no refunds', 'ugh. people.', 'read the terms', 'rate us!', 'unsubscribe'];
 
-const view = new View($('#game'), $('#labels'));
+const view = new View($('#game'), $('#labels')); view.pace.aim(save.fps);
+const APPLE = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let sim = null, stage = 0, mode = 'home', paused = false, world = 0, acc = 0, prev = 0, slowmo = 0, seenStars = 0, earned = 0, icons = {};
 const unlocked = () => Math.min(LEVELS.length - 1, save.stars.filter(x => x > 0).length);
 const starRow = n => [0, 1, 2].map(i => `<svg class="star${i < n ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>`).join('');
@@ -91,8 +92,15 @@ function book() {
   const seen = new Set(); LEVELS.slice(0, unlocked() + 1).forEach(l => l.items.forEach(x => x.clause && seen.add(x.clause)));
   sheet(`<button class="x" data-act="close" aria-label="Close"></button><h2>The Fine Print</h2><p class="tip">Every catch you have met so far.</p>${Object.entries(CLAUSES).map(([k, c]) => seen.has(k) ? `<div class="news"><span class="fine${k === 'all' ? ' bad' : ''}">*${c.tag}</span><div><b>${c.name}</b><p>${c.text}</p></div></div>` : '<div class="news hid"><span class="fine">*???</span><div><b>Not discovered yet</b></div></div>').join('')}`);
 }
+function fpsNote() {
+  const hz = view.pace.hz;
+  if (save.fps === 30 || save.fps === 60) return 'Runs cooler and saves battery.';
+  if (!hz || hz > 100) return save.fps ? 'Holds 120 even if the picture gets softer.' : 'As smooth as your phone can hold.';
+  if (APPLE) return `Safari is running this page at ${hz} Hz. For 120 on a Pro iPhone or iPad: Settings, Apps, Safari, Advanced, Feature Flags, turn off “Prefer Page Rendering Updates near 60fps”.`;
+  return save.fps ? `Your screen is running this page at ${hz} Hz, so that is the limit.` : 'As smooth as your phone can hold.';
+}
 function settings() {
-  sheet(`<button class="x" data-act="${mode === 'play' ? 'resume' : 'close'}" aria-label="Close"></button><h2>${mode === 'play' ? 'Paused' : 'Settings'}</h2><div class="col"><button class="btn blue" data-act="sfx" aria-pressed="${audio.sfx}">Sound: ${audio.sfx ? 'on' : 'off'}</button><button class="btn blue" data-act="music" aria-pressed="${audio.music}">Music: ${audio.music ? 'on' : 'off'}</button>${mode === 'play' ? '<button class="btn grey" data-act="home">Quit stage</button><button class="btn go" data-act="resume">RESUME</button>' : '<p class="tip">No ads, no purchases, no tracking. Progress is saved on this device only.</p>'}</div>`);
+  sheet(`<button class="x" data-act="${mode === 'play' ? 'resume' : 'close'}" aria-label="Close"></button><h2>${mode === 'play' ? 'Paused' : 'Settings'}</h2><div class="col"><button class="btn blue" data-act="sfx" aria-pressed="${audio.sfx}">Sound: ${audio.sfx ? 'on' : 'off'}</button><button class="btn blue" data-act="music" aria-pressed="${audio.music}">Music: ${audio.music ? 'on' : 'off'}</button><div class="seg" role="group" aria-label="Frame rate"><span>Frame rate</span>${[0, 30, 60, 120].map(f => `<button data-act="fps" data-fps="${f}" aria-pressed="${save.fps === f}">${f || 'Auto'}</button>`).join('')}</div><p class="tip">${fpsNote()}</p>${mode === 'play' ? '<button class="btn grey" data-act="home">Quit stage</button><button class="btn go" data-act="resume">RESUME</button>' : '<p class="tip">No ads, no purchases, no tracking. Progress is saved on this device only.</p>'}</div>`);
 }
 const pause = () => { if (mode === 'play' && !paused && !sim.over) { paused = true; settings(); } };
 
@@ -100,6 +108,7 @@ const ACT = {
   close: () => closeSheet(), closeshop: () => (mode === 'end' ? home() : (closeSheet(), renderHome())), start: () => start(), retry: () => start(), endless: () => start(true), home: () => { if (mode === 'end' && sim?.over === 'win') { stage = Math.min(unlocked(), stage + 1); world = Math.floor(stage / 4); } home(); },
   next: () => { stage = Math.min(LEVELS.length - 1, stage + 1); world = Math.floor(stage / 4); home(); brief(stage); }, shop, book, settings, resume: () => { paused = false; closeSheet(); }, pause,
   sfx: () => { save.sfx = audio.sfx = !audio.sfx; store(); settings(); }, music: () => { save.music = audio.music = !audio.music; store(); settings(); },
+  fps: b => { save.fps = +b.dataset.fps; view.pace.aim(save.fps); view.resize(); store(); settings(); },
   offer: () => { save.offer = true; save.coins += 150; store(); sfx('reward'); shop(); }, play: () => brief(stage), prev: () => { world--; renderHome(); }, nextw: () => { world++; renderHome(); },
 };
 document.addEventListener('click', e => {
@@ -107,7 +116,7 @@ document.addEventListener('click', e => {
   if (b.dataset.power) return; sfx('tap');
   if (b.dataset.stage) { stage = +b.dataset.stage; renderHome(); brief(stage); }
   else if (b.dataset.up) { const k = b.dataset.up, c = UPS[k].cost[save.ups[k]]; if (c <= save.coins) { save.coins -= c; save.ups[k]++; store(); sfx('coin'); shop(); } }
-  else ACT[b.dataset.act || b.id]?.();
+  else ACT[b.dataset.act || b.id]?.(b);
 });
 const cast = k => { if (sim && !paused && mode === 'play') { if (sim.cast(k)) navigator.vibrate?.(20); else sfx('no'); } };
 document.addEventListener('pointerdown', e => { const b = e.target.closest?.('[data-power]'); if (b) { unlock(); cast(b.dataset.power); } });
@@ -158,17 +167,19 @@ function hud() {
   document.body.classList.toggle('danger', sim.reds.some(r => r.d < 6) && !sim.over);
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, prev ? (now - prev) / 1000 : .016); prev = now;
+  requestAnimationFrame(frame); if (prev && view.pace.wait(now - prev)) return;
+  const dt = Math.min(.05, prev ? (now - prev) / 1000 : .016); if (prev && view.pace.tick(now - prev, !!sim && !paused)) view.resize(); prev = now;
   if (!sim) { view.title(dt); return; }
-  view.adapt(dt); let gone = 0;
+  let gone = 0;
   if (!paused) {
-    const k = slowmo > 0 ? .3 : 1; slowmo = Math.max(0, slowmo - dt); acc += dt * k;
+    const k = slowmo > 0 ? .3 : 1; slowmo = Math.max(0, slowmo - dt); acc += gone = dt * k;
     const l = keys.has('arrowleft') || keys.has('a'), r = keys.has('arrowright') || keys.has('d'); if (l || r) sim.aim(sim.tx + (r - l) * dt * 13);
-    while (acc >= 1 / 60) { sim.step(1 / 60); acc -= 1 / 60; gone += 1 / 60; for (const e of sim.events) react(e); sim.events.length = 0; }
+    // Rules run at a fixed 60 steps a second; the view blends between steps, so faster screens get real extra frames.
+    while (acc >= 1 / 60) { sim.snap(); sim.step(1 / 60); acc -= 1 / 60; for (const e of sim.events) react(e); sim.events.length = 0; }
     if (mode === 'play' && sim.over && sim.endT > (sim.over === 'win' ? 1.6 : 1.1)) finish();
   }
   if ((hudT += dt) > .08) { hudT = 0; hud(); }
-  if (!paused || view.dirty) { view.dirty = false; view.draw(sim, gone, !!sim.over && sim.endT > 3); } // paused: keep the last picture
+  if (!paused || view.dirty) { view.dirty = false; view.draw(sim, gone, !!sim.over && sim.endT > 3, acc * 60); } // paused: keep the last picture
 }
 // Rounded UI fonts are baked into gate textures, so wait for them.
 Promise.race([Promise.all([document.fonts.load('88px "Lilita One"', '×10'), document.fonts.load('600 14px Fredoka')]), new Promise(r => setTimeout(r, 2500))]).then(() => {

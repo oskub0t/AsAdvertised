@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
 #boot{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--purple);color:#fff}#boot b{font:400 72px "Lilita One";text-shadow:var(--out)}
 .screen{position:fixed;inset:0;display:none;pointer-events:none;max-width:560px;margin:auto}.screen.on{display:flex;flex-direction:column}.screen button{pointer-events:auto}
 /* Labels that live in the 3D world */
@@ -24,6 +24,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .ico{width:46px;height:46px;flex:none;border-radius:14px;border:3px solid var(--ink);background:#8b5cf6;box-shadow:inset 0 -5px 0 #5f33cf,inset 0 2px 0 rgba(255,255,255,.4);display:grid;place-items:center}.ico svg{width:22px;fill:#fff}
 .coin{display:inline-block;width:1.150em;height:1.150em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff0a8 0 18%,#ffd23e 20% 58%,#e79b0c 60%);border:2px solid var(--ink);vertical-align:-.2em;margin-right:5px}
 .pill{background:rgba(27,21,48,.78);color:#fff;border-radius:99px;padding:7px 16px 7px 10px;font:400 20px/1.200 "Lilita One"}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg span{grid-column:1/-1;text-align:center;font:400 18px/1.2 "Lilita One"}.seg button{min-height:46px;border:3px solid var(--ink);border-radius:13px;background:#fff;font:400 18px/1 "Lilita One"}.seg button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -5px 0 #f09a10}.seg+.tip{margin:0;font-size:14px}
 /* Home */
 #home header{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + var(--sat)) 14px 0}
 h1{font:400 clamp(44px,14.200vw,78px)/.88 "Lilita One";color:#fff;text-align:center;margin-top:min(2.500vh,22px);text-shadow:0 3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 8px 0 var(--ink)}
